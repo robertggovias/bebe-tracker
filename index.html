@@ -90,6 +90,46 @@
         color: #4a3714;
         border: 1px solid #c49e54;
       }
+
+      /* Fichas táctiles 3D para ingredientes multi-selección */
+      .chip-3d {
+        transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+        background: linear-gradient(180deg, #fffefb 0%, #f7f0e3 100%);
+        border: 1px solid #dfd3c0;
+        box-shadow:
+          0 3px 0 #d1c2ac,
+          inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      }
+
+      .chip-3d:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #d1c2ac;
+      }
+
+      .chip-3d-active {
+        background: linear-gradient(180deg, #e7f3ea 0%, #cfe6d5 100%);
+        border: 1px solid #5a8268;
+        color: #1f3b28;
+        box-shadow:
+          0 3px 0 #456952,
+          inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      }
+
+      .emoji-ico {
+        font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+        line-height: 1;
+        display: inline-block;
+      }
+
+      /* Barra de desplazamiento sutil */
+      .scroll-vintage::-webkit-scrollbar {
+        height: 5px;
+        width: 5px;
+      }
+      .scroll-vintage::-webkit-scrollbar-thumb {
+        background: #d4c4ab;
+        border-radius: 999px;
+      }
     </style>
   </head>
   <body>

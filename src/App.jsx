@@ -22,7 +22,150 @@ import {
   Plus,
   Calculator,
   BookOpen,
+  X,
 } from 'lucide-react';
+
+// ==========================================
+// CATÁLOGO DE INGREDIENTES INDIVIDUALES CON EMOJIS Y NUTRIENTES
+// ==========================================
+const FORMATOS_PLATO = [
+  { id: 'sopa', emoji: '🍲', label: 'Sopa / Crema' },
+  { id: 'pure', emoji: '🥔', label: 'Puré' },
+  { id: 'plato', emoji: '🍽️', label: 'Picado / Plato' },
+  { id: 'compota', emoji: '🍏', label: 'Compota' },
+];
+
+const GRUPOS_INGREDIENTES = [
+  {
+    id: 'proteinas',
+    titulo: '🥩 Proteínas (Hierro y Zinc)',
+    items: [
+      { id: 'pollo', emoji: '🍗', nombre: 'Pollo', kcalPorG: 0.95, tipoCalc: 'peso', esProteina: true, nutrientes: ['Proteína', 'Zinc', 'Vit. B6'] },
+      { id: 'carne', emoji: '🥩', nombre: 'Carne', kcalPorG: 1.10, tipoCalc: 'peso', esProteina: true, nutrientes: ['Proteína', 'Hierro', 'Vit. B12'] },
+      { id: 'higado', emoji: '🫀', nombre: 'Hígado de pollo', kcalPorG: 1.15, tipoCalc: 'peso', esProteina: true, nutrientes: ['Proteína', 'Hierro+', 'Vit. A'] },
+      { id: 'huevo', emoji: '🥚', nombre: 'Huevo cocido', kcalPorG: 1.40, tipoCalc: 'peso', esProteina: false, nutrientes: ['Proteína', 'Colina', 'Vit. D'] },
+      { id: 'pescado', emoji: '🐟', nombre: 'Pescado suave', kcalPorG: 0.95, tipoCalc: 'peso', esProteina: true, nutrientes: ['Proteína', 'Omega 3', 'Vit. D'] },
+    ],
+  },
+  {
+    id: 'verduras',
+    titulo: '🥕 Verduras y Tubérculos',
+    items: [
+      { id: 'auyama', emoji: '🎃', nombre: 'Auyama', kcalPorG: 0.45, tipoCalc: 'peso', esProteina: false, nutrientes: ['Vit. A', 'Fibra'] },
+      { id: 'zanahoria', emoji: '🥕', nombre: 'Zanahoria', kcalPorG: 0.45, tipoCalc: 'peso', esProteina: false, nutrientes: ['Vit. A', 'Fibra'] },
+      { id: 'papa', emoji: '🥔', nombre: 'Papa', kcalPorG: 0.80, tipoCalc: 'peso', esProteina: false, nutrientes: ['Energía', 'Potasio', 'Vit. C'] },
+      { id: 'batata', emoji: '🍠', nombre: 'Batata dulce', kcalPorG: 0.85, tipoCalc: 'peso', esProteina: false, nutrientes: ['Vit. A', 'Energía', 'Fibra'] },
+      { id: 'brocoli', emoji: '🥦', nombre: 'Brócoli', kcalPorG: 0.40, tipoCalc: 'peso', esProteina: false, nutrientes: ['Vit. C', 'Calcio', 'Hierro'] },
+      { id: 'calabacin', emoji: '🥒', nombre: 'Calabacín / Chuchu', kcalPorG: 0.30, tipoCalc: 'peso', esProteina: false, nutrientes: ['Fibra', 'Hidratación'] },
+      { id: 'espinaca', emoji: '🥬', nombre: 'Espinaca / Acelga', kcalPorG: 0.35, tipoCalc: 'peso', esProteina: false, nutrientes: ['Hierro', 'Folato', 'Vit. K'] },
+      { id: 'tomate', emoji: '🍅', nombre: 'Tomate', kcalPorG: 0.25, tipoCalc: 'peso', esProteina: false, nutrientes: ['Vit. C', 'Antioxidantes'] },
+      { id: 'remolacha', emoji: '🟣', nombre: 'Remolacha', kcalPorG: 0.45, tipoCalc: 'peso', esProteina: false, nutrientes: ['Folato', 'Hierro', 'Fibra'] },
+    ],
+  },
+  {
+    id: 'cereales',
+    titulo: '🍚 Cereales y Granos',
+    items: [
+      { id: 'arroz', emoji: '🍚', nombre: 'Arroz', kcalPorG: 1.20, tipoCalc: 'peso', esProteina: false, nutrientes: ['Energía'] },
+      { id: 'maiz', emoji: '🌽', nombre: 'Maíz / Crema', kcalPorG: 0.90, tipoCalc: 'peso', esProteina: false, nutrientes: ['Energía', 'Fibra'] },
+      { id: 'espagueti', emoji: '🍝', nombre: 'Espagueti / Pasta', kcalPorG: 1.25, tipoCalc: 'peso', esProteina: false, nutrientes: ['Energía'] },
+      { id: 'avena', emoji: '🥣', nombre: 'Avena / Cereal', kcalPorG: 1.00, tipoCalc: 'peso', esProteina: false, nutrientes: ['Energía', 'Fibra', 'Hierro'] },
+      { id: 'caraota_negra', emoji: '🫘', nombre: 'Caraota negra', kcalPorG: 1.05, tipoCalc: 'peso', esProteina: false, nutrientes: ['Hierro', 'Fibra'] },
+      { id: 'caraota_roja', emoji: '🔴', nombre: 'Caraota roja', kcalPorG: 1.05, tipoCalc: 'peso', esProteina: false, nutrientes: ['Hierro', 'Fibra'] },
+      { id: 'lentejas', emoji: '🟤', nombre: 'Lentejas', kcalPorG: 1.05, tipoCalc: 'peso', esProteina: false, nutrientes: ['Hierro', 'Fibra', 'Zinc'] },
+    ],
+  },
+  {
+    id: 'frutas',
+    titulo: '🍎 Frutas y Extras',
+    items: [
+      { id: 'manzana', emoji: '🍎', nombre: 'Manzana', kcalPorG: 0.60, tipoCalc: 'peso', esProteina: false, nutrientes: ['Fibra', 'Vit. C'] },
+      { id: 'pera', emoji: '🍐', nombre: 'Pera', kcalPorG: 0.60, tipoCalc: 'peso', esProteina: false, nutrientes: ['Fibra', 'Potasio'] },
+      { id: 'banana', emoji: '🍌', nombre: 'Banana', kcalPorG: 0.90, tipoCalc: 'peso', esProteina: false, nutrientes: ['Potasio', 'Energía'] },
+      { id: 'aguacate', emoji: '🥑', nombre: 'Aguacate', kcalPorG: 1.50, tipoCalc: 'peso', esProteina: false, nutrientes: ['Grasa buena', 'Vit. E'] },
+      { id: 'papaya', emoji: '🍈', nombre: 'Papaya / Lechosa', kcalPorG: 0.45, tipoCalc: 'peso', esProteina: false, nutrientes: ['Vit. C', 'Digestión'] },
+      { id: 'galleta', emoji: '🍪', nombre: 'Galleta María', kcalPorG: 0, kcalBonus: 25, tipoCalc: 'bonus', esProteina: false, nutrientes: ['Energía'] },
+    ],
+  },
+  {
+    id: 'complementos',
+    titulo: '🫒 Complementos (Suman energía)',
+    items: [
+      { id: 'aceite', emoji: '🫒', nombre: 'Aceite nuevo', kcalPorG: 0, kcalBonus: 40, tipoCalc: 'bonus', esProteina: false, nutrientes: ['Grasa buena', 'Vit. E'] },
+      { id: 'formula', emoji: '🍼', nombre: '+2 cdas fórmula', kcalPorG: 0, kcalBonus: 45, tipoCalc: 'bonus', esProteina: false, nutrientes: ['Calcio', 'Vit. D', 'Energía'] },
+    ],
+  },
+];
+
+const TODOS_INGREDIENTES = GRUPOS_INGREDIENTES.flatMap((g) => g.items);
+
+const CATEGORIAS_META = {
+  'Con Proteína (Carne/Pollo)': { emoji: '🍖', corta: 'Proteína' },
+  'Sopas, Cremas y Purés': { emoji: '🥣', corta: 'Sopas y Purés' },
+  'Compotas y Extras': { emoji: '🍏', corta: 'Compotas' },
+};
+
+// Detecta si un texto ya comienza con emoji; si no, asigna uno intuitivo
+const tieneEmojiAlInicio = (str = '') => /^\p{Extended_Pictographic}/u.test(str.trim());
+
+const obtenerEmojiAlimento = (texto = '', tipo = 'comida') => {
+  if (tieneEmojiAlInicio(texto)) return '';
+  const t = texto.toLowerCase();
+  if (tipo === 'leche' || t === 'leche') return '🍼 ';
+  if (tipo === 'agua' || t === 'agua') return '💧 ';
+  if (tipo === 'panal' || t.includes('pañal')) return '🧷 ';
+  if (t.includes('hígado')) return '🫀 ';
+  if (t.includes('pollo')) return '🍗 ';
+  if (t.includes('carne')) return '🥩 ';
+  if (t.includes('pescado')) return '🐟 ';
+  if (t.includes('huevo')) return '🥚 ';
+  if (t.includes('manzana')) return '🍎 ';
+  if (t.includes('pera')) return '🍐 ';
+  if (t.includes('banana')) return '🍌 ';
+  if (t.includes('compota')) return '🍏 ';
+  if (t.includes('galleta')) return '🍪 ';
+  if (t.includes('auyama')) return '🎃 ';
+  if (t.includes('zanahoria')) return '🥕 ';
+  if (t.includes('brócoli')) return '🥦 ';
+  if (t.includes('caraota')) return '🫘 ';
+  if (t.includes('lenteja')) return '🟤 ';
+  if (t.includes('maíz') || t.includes('cereal') || t.includes('avena')) return '🌽 ';
+  if (t.includes('puré') || t.includes('papa')) return '🥔 ';
+  if (t.includes('arroz')) return '🍚 ';
+  if (t.includes('sopa')) return '🍲 ';
+  if (t.includes('crema')) return '🥣 ';
+  return '🍽️ ';
+};
+
+const inferirNutrientesDeReceta = (texto = '', esProteina = false) => {
+  const t = texto.toLowerCase();
+  const set = new Set();
+  if (esProteina || t.includes('pollo') || t.includes('carne') || t.includes('hígado') || t.includes('huevo')) {
+    set.add('Proteína');
+  }
+  if (t.includes('carne') || t.includes('hígado') || t.includes('caraota') || t.includes('lenteja') || t.includes('brócoli') || t.includes('espinaca')) {
+    set.add('Hierro');
+  }
+  if (t.includes('auyama') || t.includes('zanahoria') || t.includes('hígado') || t.includes('batata')) {
+    set.add('Vit. A');
+  }
+  if (t.includes('brócoli') || t.includes('manzana') || t.includes('papa') || t.includes('tomate') || t.includes('papaya')) {
+    set.add('Vit. C');
+  }
+  if (t.includes('arroz') || t.includes('papa') || t.includes('maíz') || t.includes('espagueti') || t.includes('cereal') || t.includes('avena') || t.includes('banana')) {
+    set.add('Energía');
+  }
+  if (t.includes('pera') || t.includes('manzana') || t.includes('caraota') || t.includes('lenteja') || t.includes('verdura') || t.includes('auyama')) {
+    set.add('Fibra');
+  }
+  if (t.includes('fórmula')) {
+    set.add('Calcio');
+  }
+  if (t.includes('aceite') || t.includes('aguacate')) {
+    set.add('Grasa buena');
+  }
+  return Array.from(set);
+};
 
 // ==========================================
 // ETAPAS DIGESTIVAS, ENZIMAS Y PORCIONES POR MES (SBP / OMS)
@@ -139,11 +282,11 @@ const obtenerEtapaPorEdad = (meses) => {
   return ETAPAS_DESARROLLO.find((e) => m >= e.minMes && m <= e.maxMes) || ETAPAS_DESARROLLO[2];
 };
 
-// Genera dinámicamente el horario espaciado cada ~3 a 3.5 horas según la etapa elegida
 const construirHorarioPorEtapa = (etapa) => [
   {
     hora: '06:30',
     hora12: '06:30 AM',
+    emoji: '🌅',
     titulo: '1. Desayuno · Despertar',
     objetivoLeche: etapa.tomaLecheMl,
     objetivoComida: etapa.porcionMeriendaG,
@@ -151,6 +294,7 @@ const construirHorarioPorEtapa = (etapa) => [
   {
     hora: '09:30',
     hora12: '09:30 AM',
+    emoji: '🍏',
     titulo: '2. Merienda Mañana',
     objetivoLeche: Math.max(120, etapa.tomaLecheMl - 30),
     objetivoComida: etapa.porcionMeriendaG,
@@ -158,6 +302,7 @@ const construirHorarioPorEtapa = (etapa) => [
   {
     hora: '12:30',
     hora12: '12:30 PM',
+    emoji: '🍲',
     titulo: '3. Almuerzo Principal',
     objetivoLeche: etapa.tomaLecheMl,
     objetivoComida: etapa.porcionComidaG,
@@ -165,6 +310,7 @@ const construirHorarioPorEtapa = (etapa) => [
   {
     hora: '16:00',
     hora12: '04:00 PM',
+    emoji: '🌤️',
     titulo: '4. Merienda Tarde',
     objetivoLeche: etapa.tomaLecheMl,
     objetivoComida: etapa.porcionMeriendaG,
@@ -172,6 +318,7 @@ const construirHorarioPorEtapa = (etapa) => [
   {
     hora: '19:00',
     hora12: '07:00 PM',
+    emoji: '🍽️',
     titulo: '5. Cena Principal',
     objetivoLeche: etapa.tomaLecheMl,
     objetivoComida: etapa.porcionComidaG,
@@ -179,6 +326,7 @@ const construirHorarioPorEtapa = (etapa) => [
   {
     hora: '21:00',
     hora12: '09:00 PM',
+    emoji: '🌙',
     titulo: '6. Toma Nocturna (Opcional)',
     objetivoLeche: etapa.tomaLecheMl,
     objetivoComida: etapa.porcionMeriendaG,
@@ -213,7 +361,11 @@ const CURVA_SBP_NINOS = {
 const OPCIONES_ML = [90, 120, 150, 180, 210];
 const OPCIONES_AGUA = [30, 50, 80, 100, 150];
 const OPCIONES_GRAMOS = [60, 90, 120, 130, 150, 180];
-const CUIDADORES = ['Papá', 'Mamá', 'Cuidadora'];
+const CUIDADORES = [
+  { nombre: 'Papá', emoji: '👨' },
+  { nombre: 'Mamá', emoji: '👩' },
+  { nombre: 'Cuidadora', emoji: '👩‍🍼' },
+];
 const CATEGORIAS_ORDEN = [
   'Con Proteína (Carne/Pollo)',
   'Sopas, Cremas y Purés',
@@ -221,9 +373,29 @@ const CATEGORIAS_ORDEN = [
 ];
 
 // ==========================================
-// UTILIDADES DE HORA (12H AM/PM Y DIFERENCIAS)
+// UTILIDADES DE FECHA Y HORA (12H AM/PM)
 // ==========================================
 const pad2 = (n) => String(n).padStart(2, '0');
+
+const fechaLocalISO = (fechaObj = new Date()) => {
+  const y = fechaObj.getFullYear();
+  const m = pad2(fechaObj.getMonth() + 1);
+  const d = pad2(fechaObj.getDate());
+  return `${y}-${m}-${d}`;
+};
+
+const ayerLocalISO = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return fechaLocalISO(d);
+};
+
+const etiquetaFechaCorta = (fechaStr) => {
+  if (!fechaStr || fechaStr === fechaLocalISO()) return 'Hoy';
+  if (fechaStr === ayerLocalISO()) return 'Ayer';
+  const [y, m, d] = fechaStr.split('-');
+  return `${d}/${m}/${y}`;
+};
 
 const de24a12 = (hora24) => {
   const [hStr, mStr] = hora24.split(':');
@@ -267,11 +439,14 @@ const minutosA12 = (totalMin) => {
 const formatearHora12 = (h, m, p) =>
   `${pad2(parseInt(h, 10) || 12)}:${pad2(parseInt(m, 10) || 0)} ${p}`;
 
-const fechaLocalISO = (fechaObj = new Date()) => {
-  const y = fechaObj.getFullYear();
-  const m = pad2(fechaObj.getMonth() + 1);
-  const d = pad2(fechaObj.getDate());
-  return `${y}-${m}-${d}`;
+const construirTimestampISO = (fechaStr, hora12Str, minStr, periodo) => {
+  const segura = fechaStr || fechaLocalISO();
+  const [y, m, d] = segura.split('-').map(Number);
+  let h24 = Math.max(1, Math.min(12, parseInt(hora12Str, 10) || 12)) % 12;
+  if (periodo === 'PM') h24 += 12;
+  const min = Math.max(0, Math.min(59, parseInt(minStr, 10) || 0));
+  const fechaLocal = new Date(y, m - 1, d, h24, min, 0, 0);
+  return fechaLocal.toISOString();
 };
 
 // ==========================================
@@ -423,6 +598,8 @@ const analizarCurvaSBP = (pesoKg, edadMeses) => {
 export default function App() {
   const [vista, setVista] = useState('agenda'); // 'agenda' | 'registrar' | 'calculadora' | 'comparativa' | 'crecimiento'
   const [fechaAgenda, setFechaAgenda] = useState(fechaLocalISO());
+  const fechaAgendaRef = useRef(fechaAgenda);
+
   const [registrosFecha, setRegistrosFecha] = useState([]);
   const [catalogo, setCatalogo] = useState([]);
   const [historialPeso, setHistorialPeso] = useState([]);
@@ -430,9 +607,15 @@ export default function App() {
 
   const [cuidador, setCuidador] = useState('Papá');
   const [tab, setTab] = useState('leche'); // 'leche' | 'comida' | 'agua' | 'panal'
-  const [origenMenu, setOrigenMenu] = useState('ismael'); // 'ismael' | 'etapa'
 
-  // Estados del formulario y hora flexible AM/PM
+  // Modo de selección de comida: 'ismael' (Receta + extras) | 'ingredientes' (Armar libre) | 'etapa' (Guía edad)
+  const [origenMenu, setOrigenMenu] = useState('ismael');
+  const [formatoPlato, setFormatoPlato] = useState(FORMATOS_PLATO[0]);
+  const [ingredientesIds, setIngredientesIds] = useState([]); // Multi-selección libre o extras sobre receta
+  const [mostrarExtrasReceta, setMostrarExtrasReceta] = useState(false);
+
+  // Estados del formulario: FECHA + HORA FLEXIBLE AM/PM
+  const [fechaRegistro, setFechaRegistro] = useState(fechaLocalISO());
   const [horarioRef, setHorarioRef] = useState('Libre');
   const initHora = ahoraEn12();
   const [horaInput, setHoraInput] = useState(initHora.hora12);
@@ -470,7 +653,7 @@ export default function App() {
     const canalRegistros = supabase
       .channel('cambios-registros')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'registros' }, () => {
-        cargarRegistrosPorFecha(fechaAgenda);
+        cargarRegistrosPorFecha(fechaAgendaRef.current);
         cargarResumenDias();
       })
       .subscribe();
@@ -489,13 +672,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    fechaAgendaRef.current = fechaAgenda;
     cargarRegistrosPorFecha(fechaAgenda);
   }, [fechaAgenda]);
 
   async function cargarTodo() {
     await Promise.all([
       cargarCatalogo(),
-      cargarRegistrosPorFecha(fechaAgenda),
+      cargarRegistrosPorFecha(fechaAgendaRef.current),
       cargarHistorialPeso(),
       cargarResumenDias(),
     ]);
@@ -516,6 +700,7 @@ export default function App() {
   }
 
   async function cargarRegistrosPorFecha(fechaStr) {
+    if (!fechaStr) return;
     const [y, m, d] = fechaStr.split('-').map(Number);
     const inicio = new Date(y, m - 1, d, 0, 0, 0, 0);
     const fin = new Date(y, m - 1, d, 23, 59, 59, 999);
@@ -574,7 +759,9 @@ export default function App() {
       const horaActual = ahora.toTimeString().slice(0, 5);
 
       const eventoToca = HORARIO_BASE.find((h) => h.hora === horaActual);
-      const yaRegistrado = registrosFecha.some((r) => r.horario_ref === horaActual);
+      const yaRegistrado =
+        fechaAgendaRef.current === fechaLocalISO() &&
+        registrosFecha.some((r) => r.horario_ref === horaActual);
 
       if (eventoToca && !yaRegistrado && ultimaHoraAlertada.current !== horaActual) {
         ultimaHoraAlertada.current = horaActual;
@@ -620,6 +807,117 @@ export default function App() {
     setAlarmaActiva(!alarmaActiva);
   }
 
+  function toggleIngrediente(id) {
+    setIngredientesIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
+  // Calcula en vivo el plato armado (ya sea receta, receta + extras, o ingredientes puros)
+  const construirResumenPlatoComida = () => {
+    const seleccionados = TODOS_INGREDIENTES.filter((ing) => ingredientesIds.includes(ing.id));
+    const ingPeso = seleccionados.filter((i) => i.tipoCalc === 'peso');
+    const ingBonus = seleccionados.filter((i) => i.tipoCalc === 'bonus');
+    const bonusKcal = ingBonus.reduce((acc, i) => acc + (i.kcalBonus || 0), 0);
+
+    if (origenMenu === 'ingredientes') {
+      const requierePeso = ingPeso.length > 0;
+      const kcalPromedioG =
+        ingPeso.length > 0
+          ? ingPeso.reduce((acc, i) => acc + i.kcalPorG, 0) / ingPeso.length
+          : 0;
+      const cantReal = estadoCumplimiento === 'no_comio' || !requierePeso ? 0 : Number(gramosSeleccionados);
+      const calorias =
+        estadoCumplimiento === 'no_comio'
+          ? 0
+          : Math.round(cantReal * kcalPromedioG) + bonusKcal;
+      const tieneProteina =
+        estadoCumplimiento !== 'no_comio' && seleccionados.some((i) => i.esProteina);
+
+      const listaTexto = seleccionados.map((i) => `${i.emoji} ${i.nombre}`).join(' + ');
+      const detalle =
+        seleccionados.length > 0
+          ? `${formatoPlato.emoji} ${formatoPlato.label}: ${listaTexto}`
+          : '';
+
+      const nutrientes = Array.from(new Set(seleccionados.flatMap((i) => i.nutrientes)));
+
+      return {
+        valido: seleccionados.length > 0,
+        detalle,
+        calorias,
+        tieneProteina,
+        requierePeso,
+        alimentoId: null,
+        nutrientes,
+        conteoExtras: seleccionados.length,
+      };
+    }
+
+    // Modo 'ismael' (Receta lista + extras opcionales) o 'etapa' (Guía por edad)
+    const receta = alimentoSeleccionado;
+    if (!receta) {
+      return {
+        valido: false,
+        detalle: '',
+        calorias: 0,
+        tieneProteina: false,
+        requierePeso: true,
+        alimentoId: null,
+        nutrientes: [],
+        conteoExtras: 0,
+      };
+    }
+
+    const esFijaReceta = (receta.kcal_fija || 0) > 0;
+    const requierePeso = !esFijaReceta || ingPeso.length > 0;
+
+    const tasasKcal = [];
+    if (!esFijaReceta) tasasKcal.push(Number(receta.kcal_por_gramo || 0.85));
+    ingPeso.forEach((i) => tasasKcal.push(i.kcalPorG));
+
+    const kcalPromedioG =
+      tasasKcal.length > 0 ? tasasKcal.reduce((a, b) => a + b, 0) / tasasKcal.length : 0;
+
+    const cantReal =
+      estadoCumplimiento === 'no_comio' || !requierePeso ? 0 : Number(gramosSeleccionados);
+
+    const calorias =
+      estadoCumplimiento === 'no_comio'
+        ? 0
+        : (esFijaReceta ? receta.kcal_fija : 0) +
+          (requierePeso ? Math.round(cantReal * kcalPromedioG) : 0) +
+          bonusKcal;
+
+    const tieneProteina =
+      estadoCumplimiento !== 'no_comio' &&
+      (Boolean(receta.es_proteina) || seleccionados.some((i) => i.esProteina));
+
+    const emojiBase = obtenerEmojiAlimento(receta.nombre, 'comida');
+    const extrasTexto =
+      seleccionados.length > 0
+        ? ' + ' + seleccionados.map((i) => `${i.emoji} ${i.nombre}`).join(' + ')
+        : '';
+    const detalle = `${emojiBase}${receta.nombre}${extrasTexto}`;
+
+    const nutrientesBase = inferirNutrientesDeReceta(receta.nombre, receta.es_proteina);
+    const nutrientesExtras = seleccionados.flatMap((i) => i.nutrientes);
+    const nutrientes = Array.from(new Set([...nutrientesBase, ...nutrientesExtras]));
+
+    return {
+      valido: true,
+      detalle,
+      calorias,
+      tieneProteina,
+      requierePeso,
+      alimentoId: typeof receta.id === 'number' ? receta.id : null,
+      nutrientes,
+      conteoExtras: seleccionados.length,
+    };
+  };
+
+  const resumenPlato = construirResumenPlatoComida();
+
   const calcularDiferenciaActual = () => {
     if (horarioRef === 'Libre') return 0;
     const [hPlan, mPlan] = horarioRef.split(':').map(Number);
@@ -643,7 +941,10 @@ export default function App() {
     setPeriodoInput(nueva.periodo);
   }
 
-  function abrirRegistroDesdeHorario(item, tipoElegido = null) {
+  function abrirRegistroDesdeHorario(item, tipoElegido = null, fechaDestino = null) {
+    if (fechaDestino) {
+      setFechaRegistro(fechaDestino);
+    }
     setHorarioRef(item.hora);
     const h12 = de24a12(item.hora);
     setHoraInput(h12.hora12);
@@ -662,7 +963,8 @@ export default function App() {
     setVista('registrar');
   }
 
-  function abrirRegistroLibre() {
+  function abrirRegistroLibre(fechaDestino = null) {
+    setFechaRegistro(fechaDestino || fechaAgenda);
     setHorarioRef('Libre');
     const ahora = ahoraEn12();
     setHoraInput(ahora.hora12);
@@ -678,16 +980,24 @@ export default function App() {
     if (itemsCat.length > 0) setAlimentoSeleccionado(itemsCat[0]);
   }
 
-  // Guardar registro en Supabase
+  // Guardar registro en Supabase sin tocar el esquema existente
   async function guardarRegistro(datosAlarmaLeche = null) {
+    if (!datosAlarmaLeche && tab === 'comida' && !resumenPlato.valido) {
+      alert('Selecciona al menos una receta o ingrediente antes de guardar.');
+      return;
+    }
+
     setGuardando(true);
     let nuevoRegistro;
+    const fechaFinal = datosAlarmaLeche ? fechaLocalISO() : fechaRegistro || fechaLocalISO();
 
     if (datosAlarmaLeche) {
+      const h12 = de24a12(datosAlarmaLeche.hora);
       nuevoRegistro = {
+        created_at: construirTimestampISO(fechaFinal, h12.hora12, h12.minuto, h12.periodo),
         tipo: 'leche',
         alimento_id: null,
-        detalle: 'Leche',
+        detalle: '🍼 Leche',
         horario_ref: datosAlarmaLeche.hora,
         hora_real: datosAlarmaLeche.hora12,
         diferencia_minutos: 0,
@@ -703,15 +1013,17 @@ export default function App() {
       };
     } else {
       const horaRealStr = formatearHora12(horaInput, minutoInput, periodoInput);
+      const createdAtISO = construirTimestampISO(fechaFinal, horaInput, minutoInput, periodoInput);
       const diffMin = calcularDiferenciaActual();
       const itemPlan = HORARIO_BASE.find((h) => h.hora === horarioRef);
 
       if (tab === 'leche') {
         const cantReal = estadoCumplimiento === 'no_comio' ? 0 : Number(mlSeleccionado);
         nuevoRegistro = {
+          created_at: createdAtISO,
           tipo: 'leche',
           alimento_id: null,
-          detalle: 'Leche',
+          detalle: '🍼 Leche',
           horario_ref: horarioRef,
           hora_real: horaRealStr,
           diferencia_minutos: diffMin,
@@ -728,9 +1040,10 @@ export default function App() {
       } else if (tab === 'agua') {
         const cantReal = estadoCumplimiento === 'no_comio' ? 0 : Number(aguaSeleccionada);
         nuevoRegistro = {
+          created_at: createdAtISO,
           tipo: 'agua',
           alimento_id: null,
-          detalle: 'Agua',
+          detalle: '💧 Agua',
           horario_ref: horarioRef,
           hora_real: horaRealStr,
           diferencia_minutos: diffMin,
@@ -744,39 +1057,40 @@ export default function App() {
           observacion,
           cuidador,
         };
-      } else if (tab === 'comida' && alimentoSeleccionado) {
-        const esFija = (alimentoSeleccionado.kcal_fija || 0) > 0;
+      } else if (tab === 'comida') {
         const cantReal =
-          estadoCumplimiento === 'no_comio' || esFija ? 0 : Number(gramosSeleccionados);
-        const kcal =
-          estadoCumplimiento === 'no_comio'
+          estadoCumplimiento === 'no_comio' || !resumenPlato.requierePeso
             ? 0
-            : esFija
-            ? alimentoSeleccionado.kcal_fija
-            : Math.round(cantReal * Number(alimentoSeleccionado.kcal_por_gramo || 0.85));
-
+            : Number(gramosSeleccionados);
         nuevoRegistro = {
+          created_at: createdAtISO,
           tipo: 'comida',
-          alimento_id: typeof alimentoSeleccionado.id === 'number' ? alimentoSeleccionado.id : null,
-          detalle: alimentoSeleccionado.nombre,
+          alimento_id: resumenPlato.alimentoId,
+          detalle: resumenPlato.detalle,
           horario_ref: horarioRef,
           hora_real: horaRealStr,
           diferencia_minutos: diffMin,
-          cantidad_objetivo: esFija ? 0 : itemPlan ? itemPlan.objetivoComida : etapaActual.porcionComidaG,
+          cantidad_objetivo: resumenPlato.requierePeso
+            ? itemPlan
+              ? itemPlan.objetivoComida
+              : etapaActual.porcionComidaG
+            : 0,
           cantidad: cantReal,
-          unidad: esFija ? '' : 'g',
-          calorias: kcal,
-          tiene_proteina: alimentoSeleccionado.es_proteina && estadoCumplimiento !== 'no_comio',
+          unidad: resumenPlato.requierePeso ? 'g' : '',
+          calorias: resumenPlato.calorias,
+          tiene_proteina: resumenPlato.tieneProteina,
           cumplido: estadoCumplimiento === 'cumplido',
           estado_cumplimiento: estadoCumplimiento,
           observacion,
           cuidador,
         };
       } else {
+        const emojiPanal = panalSeleccionado === 'Pipí' ? '💧' : panalSeleccionado === 'Popó' ? '💩' : '🧷';
         nuevoRegistro = {
+          created_at: createdAtISO,
           tipo: 'panal',
           alimento_id: null,
-          detalle: `Pañal: ${panalSeleccionado}`,
+          detalle: `${emojiPanal} Pañal: ${panalSeleccionado}`,
           horario_ref: 'Libre',
           hora_real: horaRealStr,
           diferencia_minutos: 0,
@@ -793,13 +1107,23 @@ export default function App() {
       }
     }
 
-    await supabase.from('registros').insert([nuevoRegistro]);
+    const { error } = await supabase.from('registros').insert([nuevoRegistro]);
+    if (error) {
+      alert('No se pudo guardar el registro: ' + error.message);
+      setGuardando(false);
+      return;
+    }
+
     setAlertaActual(null);
     setObservacion('');
     setHorarioRef('Libre');
     setEstadoCumplimiento('cumplido');
+    setIngredientesIds([]);
+    setMostrarExtrasReceta(false);
+    setFechaAgenda(fechaFinal);
+    fechaAgendaRef.current = fechaFinal;
+    await Promise.all([cargarRegistrosPorFecha(fechaFinal), cargarResumenDias()]);
     setGuardando(false);
-    setFechaAgenda(fechaLocalISO());
     setVista('agenda');
   }
 
@@ -848,10 +1172,14 @@ export default function App() {
 
   const registrosFueraHorario = registrosFecha.filter((r) => r.horario_ref === 'Libre');
 
-  const esHoy = fechaAgenda === fechaLocalISO();
+  const hoyStr = fechaLocalISO();
+  const ayerStr = ayerLocalISO();
+  const esHoy = fechaAgenda === hoyStr;
+  const esFechaAnteriorRegistro = fechaRegistro !== hoyStr;
+
   const ahoraMin = new Date().getHours() * 60 + new Date().getMinutes();
   const yaPaso = (hora24) => {
-    if (!esHoy) return fechaAgenda < fechaLocalISO();
+    if (!esHoy) return fechaAgenda < hoyStr;
     const [h, m] = hora24.split(':').map(Number);
     return ahoraMin > h * 60 + m + 15;
   };
@@ -859,9 +1187,48 @@ export default function App() {
   const diffActual = calcularDiferenciaActual();
   const alimentosCategoriaActual = catalogo.filter((a) => a.categoria === categoriaComida);
 
-  // Datos calculados en el Simulador de Edad y Peso
   const simMetas = calcularMetasDiarias(simPeso, simEdad);
   const simCurva = analizarCurvaSBP(simPeso, simEdad);
+
+  // Bloque reutilizable de selección múltiple de ingredientes con emojis
+  const renderGridIngredientes = (compacto = false) => (
+    <div className="space-y-3">
+      {GRUPOS_INGREDIENTES.map((grupo) => (
+        <div key={grupo.id} className="space-y-1.5">
+          <p className="text-[11px] font-bold text-[#6e6254] tracking-wide px-0.5">
+            <span className="emoji-ico">{grupo.titulo}</span>
+          </p>
+          <div className={`grid ${compacto ? 'grid-cols-2' : 'grid-cols-2'} gap-1.5`}>
+            {grupo.items.map((ing) => {
+              const activo = ingredientesIds.includes(ing.id);
+              return (
+                <button
+                  key={ing.id}
+                  type="button"
+                  onClick={() => toggleIngrediente(ing.id)}
+                  className={`px-2.5 py-2 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-1.5 ${
+                    activo ? 'chip-3d-active' : 'chip-3d text-[#3d352e]'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 truncate">
+                    <span className="emoji-ico text-sm">{ing.emoji}</span>
+                    <span className="truncate">{ing.nombre}</span>
+                  </span>
+                  {activo ? (
+                    <span className="text-[11px] font-bold text-emerald-800 shrink-0">✓</span>
+                  ) : ing.esProteina ? (
+                    <span className="text-[9px] font-bold bg-amber-100 text-amber-900 px-1 py-0.5 rounded shrink-0">
+                      Prot
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className="max-w-md mx-auto p-4 pb-24 text-[#2e2924]">
@@ -874,7 +1241,7 @@ export default function App() {
             <Sparkles size={12} /> {etapaActual.titulo.split('·')[0]}
           </div>
           <h1 className="font-luxury text-3xl font-bold text-[#2b241d] leading-tight">
-            Diario de Ismael
+            <span className="emoji-ico mr-1">👶</span>Diario de Ismael
           </h1>
           <p className="text-xs text-[#6e6254] font-medium">
             {edadActual} meses · <strong>{pesoActual} kg</strong> · Meta: {metasActivas.metaKcal} kcal / {metasActivas.metaHidratacionMl} ml
@@ -906,7 +1273,10 @@ export default function App() {
           <span>Agenda</span>
         </button>
         <button
-          onClick={() => setVista('registrar')}
+          onClick={() => {
+            setFechaRegistro(fechaAgenda);
+            setVista('registrar');
+          }}
           className={`btn-3d py-2.5 px-1 rounded-2xl text-[11px] font-bold flex flex-col items-center gap-1 ${
             vista === 'registrar' ? 'btn-3d-sage' : 'btn-3d-cream'
           }`}
@@ -948,7 +1318,7 @@ export default function App() {
       </nav>
 
       {/* ========================================== */}
-      {/* BANNER DE ALARMA ACTIVA (LECHE O COMIDA)   */}
+      {/* BANNER DE ALARMA ACTIVA                    */}
       {/* ========================================== */}
       {alertaActual && (
         <div className="mb-5 p-4 rounded-3xl bg-[#fff8e7] border-2 border-[#c79c48] shadow-lg">
@@ -956,35 +1326,34 @@ export default function App() {
             <Clock size={18} /> ¡Hora pautada! ({alertaActual.hora12})
           </div>
           <p className="text-xs text-[#5c4928] mb-3">
-            <strong>{alertaActual.titulo}</strong>: elige si tomó leche ({alertaActual.objetivoLeche} ml) o comió ({alertaActual.objetivoComida} g):
+            <strong>{alertaActual.emoji} {alertaActual.titulo}</strong>: elige si tomó leche ({alertaActual.objetivoLeche} ml) o comió ({alertaActual.objetivoComida} g):
           </p>
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => guardarRegistro(alertaActual)}
               className="btn-3d btn-3d-navy py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1"
             >
-              <Milk size={14} /> Leche puntual ({alertaActual.objetivoLeche}ml)
+              <span className="emoji-ico">🍼</span> Leche puntual ({alertaActual.objetivoLeche}ml)
             </button>
             <button
               onClick={() => {
                 const slot = alertaActual;
                 setAlertaActual(null);
-                abrirRegistroDesdeHorario(slot, 'comida');
+                abrirRegistroDesdeHorario(slot, 'comida', hoyStr);
               }}
               className="btn-3d btn-3d-sage py-2.5 px-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1"
             >
-              <Utensils size={14} /> Elegir Comida
+              <span className="emoji-ico">🍲</span> Elegir Comida
             </button>
           </div>
         </div>
       )}
 
       {/* ================================================================== */}
-      {/* VISTA 1: AGENDA CALENDARIO DEL DÍA (CLAVES DE COLOR PARA MAMÁ)     */}
+      {/* VISTA 1: AGENDA CALENDARIO DEL DÍA                                 */}
       {/* ================================================================== */}
       {vista === 'agenda' && (
         <div className="space-y-4">
-          {/* Selector de Fecha tipo Agenda */}
           <div className="card-vintage rounded-2xl p-3 flex items-center justify-between">
             <button
               onClick={() => cambiarDiaAgenda(-1)}
@@ -996,7 +1365,7 @@ export default function App() {
 
             <div className="text-center">
               <p className="text-[10px] uppercase tracking-widest text-[#9c7a3c] font-bold">
-                {esHoy ? 'Agenda de Hoy' : 'Agenda Archivada'}
+                {esHoy ? '📅 Agenda de Hoy' : fechaAgenda === ayerStr ? '📅 Agenda de Ayer' : '📅 Agenda Archivada'}
               </p>
               <input
                 type="date"
@@ -1015,30 +1384,28 @@ export default function App() {
             </button>
           </div>
 
-          {/* Resumen Global del Día */}
           <div className="card-vintage rounded-3xl p-4 space-y-3">
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="bg-[#f4efe4] border border-[#e3d7c3] rounded-2xl p-2.5">
-                <p className="text-[11px] font-semibold text-[#6e6254]">Leche + Agua</p>
+                <p className="text-[11px] font-semibold text-[#6e6254]">🍼 Líquidos</p>
                 <p className="text-lg font-bold text-[#2a4461]">
                   {liquidosDia} <span className="text-xs font-normal">/ {metasActivas.metaHidratacionMl}ml</span>
                 </p>
               </div>
               <div className="bg-[#f4efe4] border border-[#e3d7c3] rounded-2xl p-2.5">
-                <p className="text-[11px] font-semibold text-[#6e6254]">Comida Sólida</p>
+                <p className="text-[11px] font-semibold text-[#6e6254]">🍲 Comida</p>
                 <p className="text-lg font-bold text-[#43614e]">
                   {totalComida} <span className="text-xs font-normal">g</span>
                 </p>
               </div>
               <div className="bg-[#f4efe4] border border-[#e3d7c3] rounded-2xl p-2.5">
-                <p className="text-[11px] font-semibold text-[#6e6254]">Calorías</p>
+                <p className="text-[11px] font-semibold text-[#6e6254]">🔥 Calorías</p>
                 <p className="text-lg font-bold text-[#8c6a2b]">
                   {caloriasDia} <span className="text-xs font-normal">/ {metasActivas.metaKcal}</span>
                 </p>
               </div>
             </div>
 
-            {/* Barras de progreso */}
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
                 <div className="flex justify-between text-[11px] font-bold mb-1">
@@ -1060,7 +1427,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Estado Proteína y Balance Leche */}
             <div className="space-y-1.5">
               <div
                 className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between border ${
@@ -1070,19 +1436,18 @@ export default function App() {
                 }`}
               >
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck size={15} /> Proteína diaria (Carne / Pollo / Hígado):
+                  <ShieldCheck size={15} /> 🥩 Proteína diaria (Carne / Pollo / Hígado):
                 </span>
                 <span>{comioProteina ? '✓ Lograda' : 'Pendiente'}</span>
               </div>
 
               <div className="px-3 py-1.5 rounded-xl text-[11px] bg-[#f4efe4] border border-[#e3d7c3] flex justify-between text-[#5c5043]">
-                <span>Leche hoy: <strong>{totalLeche} ml</strong> (ref. ~{metasActivas.lecheSugeridaMl} ml)</span>
-                <span>Agua hoy: <strong>{totalAgua} ml</strong></span>
+                <span>🍼 Leche: <strong>{totalLeche} ml</strong> (ref. ~{metasActivas.lecheSugeridaMl} ml)</span>
+                <span>💧 Agua: <strong>{totalAgua} ml</strong></span>
               </div>
             </div>
           </div>
 
-          {/* Leyenda de Claves de Color */}
           <div className="card-vintage rounded-2xl p-3 space-y-2 text-[11px]">
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-[#5c5043] shrink-0">Cantidad:</span>
@@ -1115,19 +1480,16 @@ export default function App() {
                   ±30m
                 </span>
                 <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-900 border border-red-300 font-semibold">
-                  &gt; 45m / Rojo
+                  `&gt;`45m / Rojo
                 </span>
               </div>
             </div>
           </div>
 
-          {/* ========================================== */}
-          {/* TIMELINE DE HORARIOS ESPACIADOS (3–3.5H)   */}
-          {/* ========================================== */}
           <div className="space-y-3">
             <div className="flex justify-between items-center px-1">
               <h2 className="font-luxury text-xl font-bold text-[#2b241d]">
-                Horario Espaciado ({edadActual}m)
+                Horario ({etiquetaFechaCorta(fechaAgenda)})
               </h2>
               <span className="text-[11px] font-semibold text-[#8c6a2b]">
                 Intervalos ~3–3.5h
@@ -1179,7 +1541,10 @@ export default function App() {
                       <span className="text-xs font-bold text-[#8c6a2b] tracking-wide">
                         {slot.hora12}
                       </span>
-                      <h3 className="font-bold text-sm text-[#2b241d]">{slot.titulo}</h3>
+                      <h3 className="font-bold text-sm text-[#2b241d]">
+                        <span className="emoji-ico mr-1">{slot.emoji}</span>
+                        {slot.titulo}
+                      </h3>
                     </div>
 
                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border ${estiloHora.badge}`}>
@@ -1192,10 +1557,11 @@ export default function App() {
                       {regsSlot.map((r) => (
                         <div
                           key={r.id}
-                          className="text-xs bg-[#f6f0e4] px-2.5 py-1.5 rounded-xl flex justify-between items-center"
+                          className="text-xs bg-[#f6f0e4] px-2.5 py-1.5 rounded-xl flex justify-between items-center gap-2"
                         >
-                          <div>
+                          <div className="leading-snug">
                             <span className="font-semibold text-[#2e2924]">
+                              <span className="emoji-ico">{obtenerEmojiAlimento(r.detalle, r.tipo)}</span>
                               {r.detalle} {r.cantidad > 0 ? `(${r.cantidad} ${r.unidad})` : ''}
                             </span>
                             <span className="text-[#6e6254]">
@@ -1208,7 +1574,7 @@ export default function App() {
                           </div>
                           <button
                             onClick={() => eliminarRegistro(r.id)}
-                            className="text-stone-400 hover:text-red-600 p-1"
+                            className="text-stone-400 hover:text-red-600 p-1 shrink-0"
                             title="Eliminar"
                           >
                             <Trash2 size={14} />
@@ -1218,8 +1584,8 @@ export default function App() {
                     </div>
                   ) : (
                     <p className="text-xs text-[#7a6d5e] mb-2">
-                      Elegir: <strong>Leche ({slot.objetivoLeche} ml)</strong> o{' '}
-                      <strong>Comida (~{slot.objetivoComida} g)</strong>
+                      Elegir: <strong>🍼 Leche ({slot.objetivoLeche} ml)</strong> o{' '}
+                      <strong>🍲 Comida (~{slot.objetivoComida} g)</strong>
                     </p>
                   )}
 
@@ -1256,16 +1622,16 @@ export default function App() {
 
                   <div className="mt-2.5 pt-2 border-t border-[#ebe1d1] flex justify-end gap-2">
                     <button
-                      onClick={() => abrirRegistroDesdeHorario(slot, 'leche')}
+                      onClick={() => abrirRegistroDesdeHorario(slot, 'leche', fechaAgenda)}
                       className="btn-3d btn-3d-navy px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"
                     >
-                      <Milk size={13} /> Leche ({slot.objetivoLeche}ml)
+                      <span className="emoji-ico">🍼</span> Leche ({slot.objetivoLeche}ml)
                     </button>
                     <button
-                      onClick={() => abrirRegistroDesdeHorario(slot, 'comida')}
+                      onClick={() => abrirRegistroDesdeHorario(slot, 'comida', fechaAgenda)}
                       className="btn-3d btn-3d-sage px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"
                     >
-                      <Utensils size={13} /> Comida ({slot.objetivoComida}g)
+                      <span className="emoji-ico">🍲</span> Comida ({slot.objetivoComida}g)
                     </button>
                   </div>
                 </div>
@@ -1273,21 +1639,18 @@ export default function App() {
             })}
           </div>
 
-          {/* ========================================== */}
-          {/* SECCIÓN: LO QUE SE HIZO FUERA DE HORARIO   */}
-          {/* ========================================== */}
           <div className="card-vintage rounded-3xl p-4 space-y-3">
             <div className="flex justify-between items-center">
               <div>
                 <h2 className="font-luxury text-xl font-bold text-[#2b241d]">
-                  Fuera de Horario y Extras
+                  ✨ Fuera de Horario y Extras
                 </h2>
                 <p className="text-xs text-[#6e6254]">
                   Agua entre comidas, tomas adicionales, galletas y pañales
                 </p>
               </div>
               <button
-                onClick={abrirRegistroLibre}
+                onClick={() => abrirRegistroLibre(fechaAgenda)}
                 className="btn-3d btn-3d-gold px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1"
               >
                 <Plus size={14} /> Añadir
@@ -1309,10 +1672,10 @@ export default function App() {
                   return (
                     <div
                       key={reg.id}
-                      className={`p-3 rounded-2xl bg-[#fffefb] border border-[#e3d7c3] border-l-4 ${estiloCant.bordeCard} flex justify-between items-center`}
+                      className={`p-3 rounded-2xl bg-[#fffefb] border border-[#e3d7c3] border-l-4 ${estiloCant.bordeCard} flex justify-between items-center gap-2`}
                     >
                       <div>
-                        <div className="flex items-center gap-2 flex-wrap">
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-xs font-bold bg-[#f3eadb] text-[#6e4e16] px-2 py-0.5 rounded-lg">
                             {reg.hora_real ||
                               new Date(reg.created_at).toLocaleTimeString([], {
@@ -1320,7 +1683,10 @@ export default function App() {
                                 minute: '2-digit',
                               })}
                           </span>
-                          <span className="font-bold text-xs text-[#2b241d]">{reg.detalle}</span>
+                          <span className="font-bold text-xs text-[#2b241d]">
+                            <span className="emoji-ico">{obtenerEmojiAlimento(reg.detalle, reg.tipo)}</span>
+                            {reg.detalle}
+                          </span>
                           {reg.cantidad > 0 && (
                             <span className="text-xs font-bold text-[#2a4461]">
                               ({reg.cantidad} {reg.unidad})
@@ -1333,7 +1699,7 @@ export default function App() {
                       </div>
                       <button
                         onClick={() => eliminarRegistro(reg.id)}
-                        className="text-stone-400 hover:text-red-600 p-1"
+                        className="text-stone-400 hover:text-red-600 p-1 shrink-0"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -1347,10 +1713,64 @@ export default function App() {
       )}
 
       {/* ================================================================== */}
-      {/* VISTA 2: FORMULARIO DE REGISTRO CON HORA FLEXIBLE AM / PM          */}
+      {/* VISTA 2: REGISTRO CON RECETAS, INGREDIENTES MULTI-SELECCIÓN Y HORA */}
       {/* ================================================================== */}
       {vista === 'registrar' && (
         <div className="card-vintage rounded-3xl p-4 space-y-4">
+          {/* Selector de Fecha del Registro */}
+          <div
+            className={`rounded-2xl p-3 border space-y-2 ${
+              esFechaAnteriorRegistro
+                ? 'bg-[#fff6df] border-[#d4ab59]'
+                : 'bg-[#f6f0e4] border-[#dfd3c0]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#4a4036] flex items-center gap-1.5">
+                <CalendarDays size={14} className="text-[#8c6a2b]" /> Día del registro:
+              </span>
+              <span
+                className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border ${
+                  esFechaAnteriorRegistro
+                    ? 'bg-amber-100 text-amber-900 border-amber-300'
+                    : 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                }`}
+              >
+                {etiquetaFechaCorta(fechaRegistro)}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setFechaRegistro(ayerStr)}
+                className={`btn-3d px-3 py-1.5 rounded-xl text-xs font-bold ${
+                  fechaRegistro === ayerStr ? 'btn-3d-gold' : 'btn-3d-cream'
+                }`}
+              >
+                Ayer
+              </button>
+              <button
+                type="button"
+                onClick={() => setFechaRegistro(hoyStr)}
+                className={`btn-3d px-3 py-1.5 rounded-xl text-xs font-bold ${
+                  fechaRegistro === hoyStr ? 'btn-3d-navy' : 'btn-3d-cream'
+                }`}
+              >
+                Hoy
+              </button>
+              <input
+                type="date"
+                value={fechaRegistro}
+                max={hoyStr}
+                onChange={(e) => setFechaRegistro(e.target.value || hoyStr)}
+                className="flex-1 p-1.5 bg-white border border-[#cbbba4] rounded-xl text-xs font-bold text-center"
+                aria-label="Fecha del registro"
+              />
+            </div>
+          </div>
+
+          {/* Selector de Cuidador con Emojis */}
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[#6e6254]">
               Registrado por:
@@ -1358,23 +1778,24 @@ export default function App() {
             <div className="flex gap-1.5">
               {CUIDADORES.map((c) => (
                 <button
-                  key={c}
-                  onClick={() => setCuidador(c)}
-                  className={`btn-3d px-3 py-1.5 rounded-xl text-xs font-bold ${
-                    cuidador === c ? 'btn-3d-navy' : 'btn-3d-cream'
+                  key={c.nombre}
+                  onClick={() => setCuidador(c.nombre)}
+                  className={`btn-3d px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 ${
+                    cuidador === c.nombre ? 'btn-3d-navy' : 'btn-3d-cream'
                   }`}
                 >
-                  {c}
+                  <span className="emoji-ico">{c.emoji}</span> {c.nombre}
                 </button>
               ))}
             </div>
           </div>
 
+          {/* Selector de Bloque Horario */}
           <div>
             <label className="block text-xs font-bold text-[#5c5043] mb-1.5">
               1. ¿A qué bloque horario corresponde?
             </label>
-            <div className="flex gap-1.5 overflow-x-auto pb-1.5">
+            <div className="flex gap-1.5 overflow-x-auto pb-1.5 scroll-vintage">
               <button
                 onClick={() => {
                   setHorarioRef('Libre');
@@ -1387,7 +1808,7 @@ export default function App() {
                   horarioRef === 'Libre' ? 'btn-3d-gold' : 'btn-3d-cream'
                 }`}
               >
-                Fuera de horario (Extra)
+                ✨ Fuera de horario
               </button>
               {HORARIO_BASE.map((h) => (
                 <button
@@ -1397,7 +1818,7 @@ export default function App() {
                     horarioRef === h.hora ? 'btn-3d-selected' : 'btn-3d-cream'
                   }`}
                 >
-                  {h.hora12} · {h.titulo.split('·')[0].trim()}
+                  {h.emoji} {h.hora12}
                 </button>
               ))}
             </div>
@@ -1488,6 +1909,7 @@ export default function App() {
             </div>
           </div>
 
+          {/* 4 Pestañas principales de registro con símbolos */}
           <div className="grid grid-cols-4 gap-2">
             <button
               onClick={() => setTab('leche')}
@@ -1495,7 +1917,8 @@ export default function App() {
                 tab === 'leche' ? 'btn-3d-navy' : 'btn-3d-cream'
               }`}
             >
-              <Milk size={16} /> Leche
+              <span className="emoji-ico text-base">🍼</span>
+              <span>Leche</span>
             </button>
             <button
               onClick={() => setTab('comida')}
@@ -1503,7 +1926,8 @@ export default function App() {
                 tab === 'comida' ? 'btn-3d-sage' : 'btn-3d-cream'
               }`}
             >
-              <Utensils size={16} /> Comida
+              <span className="emoji-ico text-base">🍲</span>
+              <span>Comida</span>
             </button>
             <button
               onClick={() => setTab('agua')}
@@ -1511,7 +1935,8 @@ export default function App() {
                 tab === 'agua' ? 'btn-3d-navy' : 'btn-3d-cream'
               }`}
             >
-              <Droplets size={16} /> Agua
+              <span className="emoji-ico text-base">💧</span>
+              <span>Agua</span>
             </button>
             <button
               onClick={() => setTab('panal')}
@@ -1519,7 +1944,8 @@ export default function App() {
                 tab === 'panal' ? 'btn-3d-gold' : 'btn-3d-cream'
               }`}
             >
-              <Baby size={16} /> Pañal
+              <span className="emoji-ico text-base">🧷</span>
+              <span>Pañal</span>
             </button>
           </div>
 
@@ -1559,10 +1985,11 @@ export default function App() {
             </div>
           )}
 
+          {/* SECCIÓN LECHE */}
           {tab === 'leche' && estadoCumplimiento !== 'no_comio' && (
             <div>
               <label className="block text-xs font-bold text-[#5c5043] mb-2">
-                Cantidad real tomada (ml):
+                🍼 Cantidad real tomada (ml):
               </label>
               <div className="flex flex-wrap gap-2 mb-2">
                 {OPCIONES_ML.map((ml) => (
@@ -1587,10 +2014,11 @@ export default function App() {
             </div>
           )}
 
+          {/* SECCIÓN AGUA */}
           {tab === 'agua' && estadoCumplimiento !== 'no_comio' && (
             <div>
               <label className="block text-xs font-bold text-[#5c5043] mb-2">
-                Cantidad de agua (ml):
+                💧 Cantidad de agua (ml):
               </label>
               <div className="flex flex-wrap gap-2 mb-2">
                 {OPCIONES_AGUA.map((ml) => (
@@ -1615,18 +2043,30 @@ export default function App() {
             </div>
           )}
 
+          {/* ============================================================== */}
+          {/* SECCIÓN COMIDA: RECETAS + EXTRAS O ARMAR POR INGREDIENTES      */}
+          {/* ============================================================== */}
           {tab === 'comida' && (
             <div className="space-y-3">
-              {/* Selector entre Menú de Ismael (BD) y Sugeridos por Edad */}
-              <div className="grid grid-cols-2 gap-1.5 bg-[#f4efe4] p-1 rounded-2xl border border-[#e3d7c3]">
+              {/* Selector de los 3 Modos de Comida */}
+              <div className="grid grid-cols-3 gap-1.5 bg-[#f4efe4] p-1 rounded-2xl border border-[#e3d7c3]">
                 <button
                   type="button"
                   onClick={() => setOrigenMenu('ismael')}
-                  className={`py-1.5 rounded-xl text-xs font-bold transition ${
+                  className={`py-2 px-1 rounded-xl text-[11px] font-bold transition ${
                     origenMenu === 'ismael' ? 'bg-white text-[#2b241d] shadow-sm' : 'text-[#6e6254]'
                   }`}
                 >
-                  Menú de Ismael ({catalogo.length})
+                  🍲 Recetas
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrigenMenu('ingredientes')}
+                  className={`py-2 px-1 rounded-xl text-[11px] font-bold transition ${
+                    origenMenu === 'ingredientes' ? 'bg-white text-[#2b241d] shadow-sm' : 'text-[#6e6254]'
+                  }`}
+                >
+                  🥗 Ingredientes
                 </button>
                 <button
                   type="button"
@@ -1640,76 +2080,158 @@ export default function App() {
                       });
                     }
                   }}
-                  className={`py-1.5 rounded-xl text-xs font-bold transition ${
+                  className={`py-2 px-1 rounded-xl text-[11px] font-bold transition ${
                     origenMenu === 'etapa' ? 'bg-white text-[#2b241d] shadow-sm' : 'text-[#6e6254]'
                   }`}
                 >
-                  Guía {edadActual} meses ({etapaActual.alimentosSugeridos.length})
+                  📖 Guía {edadActual}m
                 </button>
               </div>
 
-              <div className="bg-[#fbf3e1] border border-[#e3cfa3] rounded-2xl p-2.5 text-xs text-[#694d1c] flex gap-2 items-start">
-                <Info size={16} className="shrink-0 mt-0.5 text-[#9c7a3c]" />
-                <div>
-                  <strong>Porción sugerida ({edadActual}m):</strong> ~{etapaActual.porcionComidaG} g en comidas principales (~{etapaActual.porcionMeriendaG} g en meriendas). Añadir aceite nuevo en sopas/cremas.
-                </div>
-              </div>
-
-              {origenMenu === 'ismael' ? (
-                <>
-                  <div className="flex gap-1.5 overflow-x-auto pb-1">
-                    {CATEGORIAS_ORDEN.map((cat) => (
-                      <button
-                        key={cat}
-                        onClick={() => cambiarCategoria(cat)}
-                        className={`btn-3d px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap ${
-                          categoriaComida === cat ? 'btn-3d-sage' : 'btn-3d-cream'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
+              {/* MODO A: RECETAS LISTAS DEL MENÚ DE ISMAEL + EXTRAS OPCIONALES */}
+              {origenMenu === 'ismael' && (
+                <div className="space-y-2.5">
+                  <div className="flex gap-1.5 overflow-x-auto pb-1 scroll-vintage">
+                    {CATEGORIAS_ORDEN.map((cat) => {
+                      const meta = CATEGORIAS_META[cat] || { emoji: '🍽️', corta: cat };
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => cambiarCategoria(cat)}
+                          className={`btn-3d px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1 ${
+                            categoriaComida === cat ? 'btn-3d-sage' : 'btn-3d-cream'
+                          }`}
+                        >
+                          <span className="emoji-ico">{meta.emoji}</span> {meta.corta}
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+                  <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1 scroll-vintage">
                     {alimentosCategoriaActual.map((alim) => (
                       <button
                         key={alim.id}
+                        type="button"
                         onClick={() => setAlimentoSeleccionado(alim)}
-                        className={`w-full p-2.5 rounded-xl text-xs font-semibold border text-left transition flex justify-between items-center ${
+                        className={`w-full p-2.5 rounded-xl text-xs font-semibold border text-left transition flex justify-between items-center gap-2 ${
                           alimentoSeleccionado?.id === alim.id
                             ? 'bg-[#efe3c8] border-[#b89146] text-[#3d2d10]'
                             : 'bg-[#fffefb] border-[#e3d7c3] text-[#4a4036]'
                         }`}
                       >
-                        <span>{alim.nombre}</span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="emoji-ico text-sm">{obtenerEmojiAlimento(alim.nombre, 'comida')}</span>
+                          <span>{alim.nombre}</span>
+                        </span>
                         {alim.requiere_aceite && (
-                          <span className="text-[10px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded ml-2 shrink-0">
-                            + aceite
+                          <span className="text-[10px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded shrink-0">
+                            🫒 aceite
                           </span>
                         )}
                       </button>
                     ))}
                   </div>
-                </>
-              ) : (
-                <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+
+                  {/* Botón desplegable para sumar ingredientes extra sobre la receta */}
+                  <div className="bg-[#f6f0e4] border border-[#dfd3c0] rounded-2xl p-2.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setMostrarExtrasReceta(!mostrarExtrasReceta)}
+                        className="text-xs font-bold text-[#2a4461] flex items-center gap-1.5"
+                      >
+                        <span>➕ Sumar ingredientes extra a esta receta</span>
+                        {ingredientesIds.length > 0 && (
+                          <span className="bg-[#2a4461] text-white text-[10px] px-1.5 py-0.5 rounded-full">
+                            +{ingredientesIds.length}
+                          </span>
+                        )}
+                      </button>
+                      {ingredientesIds.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setIngredientesIds([])}
+                          className="text-[11px] font-bold text-red-700 flex items-center gap-0.5"
+                        >
+                          <X size={12} /> Limpiar
+                        </button>
+                      )}
+                    </div>
+
+                    {mostrarExtrasReceta && (
+                      <div className="max-h-56 overflow-y-auto pr-1 pt-1 scroll-vintage">
+                        {renderGridIngredientes(true)}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* MODO B: ARMAR PLATO LIBRE SELECCIONANDO 1 O MÁS INGREDIENTES */}
+              {origenMenu === 'ingredientes' && (
+                <div className="space-y-3">
+                  <div className="bg-[#f6f0e4] border border-[#dfd3c0] rounded-2xl p-2.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-[#5c5043]">
+                        Tipo de preparación:
+                      </span>
+                      {ingredientesIds.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setIngredientesIds([])}
+                          className="text-[11px] font-bold text-red-700 flex items-center gap-0.5"
+                        >
+                          <X size={12} /> Limpiar ({ingredientesIds.length})
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {FORMATOS_PLATO.map((fmt) => (
+                        <button
+                          key={fmt.id}
+                          type="button"
+                          onClick={() => setFormatoPlato(fmt)}
+                          className={`btn-3d py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 ${
+                            formatoPlato.id === fmt.id ? 'btn-3d-selected' : 'btn-3d-cream'
+                          }`}
+                        >
+                          <span className="emoji-ico">{fmt.emoji}</span> {fmt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="max-h-64 overflow-y-auto pr-1 scroll-vintage">
+                    {renderGridIngredientes(false)}
+                  </div>
+                </div>
+              )}
+
+              {/* MODO C: GUÍA POR EDAD */}
+              {origenMenu === 'etapa' && (
+                <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1 scroll-vintage">
                   {etapaActual.alimentosSugeridos.map((alim, idx) => {
                     const itemObj = { id: `etapa-${idx}`, ...alim, kcal_fija: 0 };
                     return (
                       <button
                         key={itemObj.id}
+                        type="button"
                         onClick={() => setAlimentoSeleccionado(itemObj)}
-                        className={`w-full p-2.5 rounded-xl text-xs font-semibold border text-left transition flex justify-between items-center ${
+                        className={`w-full p-2.5 rounded-xl text-xs font-semibold border text-left transition flex justify-between items-center gap-2 ${
                           alimentoSeleccionado?.id === itemObj.id
                             ? 'bg-[#efe3c8] border-[#b89146] text-[#3d2d10]'
                             : 'bg-[#fffefb] border-[#e3d7c3] text-[#4a4036]'
                         }`}
                       >
-                        <span>{alim.nombre}</span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="emoji-ico text-sm">{obtenerEmojiAlimento(alim.nombre, 'comida')}</span>
+                          <span>{alim.nombre}</span>
+                        </span>
                         {alim.es_proteina && (
-                          <span className="text-[10px] bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded ml-2 shrink-0">
-                            Proteína
+                          <span className="text-[10px] bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded shrink-0">
+                            🥩 Proteína
                           </span>
                         )}
                       </button>
@@ -1718,15 +2240,48 @@ export default function App() {
                 </div>
               )}
 
-              {estadoCumplimiento !== 'no_comio' && (alimentoSeleccionado?.kcal_fija || 0) === 0 && (
+              {/* VISTA PREVIA EN VIVO DEL PLATO ARMADO (CALORÍAS + NUTRIENTES) */}
+              {resumenPlato.valido && (
+                <div className="bg-[#fbf6ea] border border-[#dfc89a] rounded-2xl p-3 space-y-2">
+                  <div className="flex justify-between items-start gap-2">
+                    <p className="text-xs font-bold text-[#2b241d] leading-snug">
+                      {resumenPlato.detalle}
+                    </p>
+                    <span className="text-xs font-bold bg-[#fffdf9] border border-[#d6be8e] text-[#8c6a2b] px-2 py-0.5 rounded-lg shrink-0">
+                      ~{resumenPlato.calorias} kcal
+                    </span>
+                  </div>
+
+                  {resumenPlato.nutrientes.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {resumenPlato.nutrientes.map((nut) => (
+                        <span
+                          key={nut}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            nut === 'Proteína' || nut.includes('Hierro')
+                              ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                              : 'bg-white text-[#5c5043] border-[#dfd3c0]'
+                          }`}
+                        >
+                          {nut}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Selector de Gramos */}
+              {estadoCumplimiento !== 'no_comio' && resumenPlato.requierePeso && (
                 <div>
                   <label className="block text-xs font-bold text-[#5c5043] mb-2">
-                    Cantidad real comida (gramos):
+                    ⚖️ Cantidad pesada comida (gramos · meta ~{etapaActual.porcionComidaG}g):
                   </label>
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     {OPCIONES_GRAMOS.map((g) => (
                       <button
                         key={g}
+                        type="button"
                         onClick={() => setGramosSeleccionados(g)}
                         className={`btn-3d flex-1 py-2 rounded-xl text-xs font-bold ${
                           gramosSeleccionados === g ? 'btn-3d-selected' : 'btn-3d-cream'
@@ -1748,17 +2303,22 @@ export default function App() {
             </div>
           )}
 
+          {/* SECCIÓN PAÑAL */}
           {tab === 'panal' && (
             <div className="grid grid-cols-3 gap-2">
-              {['Pipí', 'Popó', 'Ambos'].map((opcion) => (
+              {[
+                { label: 'Pipí', emoji: '💧' },
+                { label: 'Popó', emoji: '💩' },
+                { label: 'Ambos', emoji: '🧷' },
+              ].map((opcion) => (
                 <button
-                  key={opcion}
-                  onClick={() => setPanalSeleccionado(opcion)}
-                  className={`btn-3d py-3 rounded-2xl text-sm font-bold ${
-                    panalSeleccionado === opcion ? 'btn-3d-selected' : 'btn-3d-cream'
+                  key={opcion.label}
+                  onClick={() => setPanalSeleccionado(opcion.label)}
+                  className={`btn-3d py-3 rounded-2xl text-sm font-bold flex items-center justify-center gap-1.5 ${
+                    panalSeleccionado === opcion.label ? 'btn-3d-selected' : 'btn-3d-cream'
                   }`}
                 >
-                  {opcion}
+                  <span className="emoji-ico">{opcion.emoji}</span> {opcion.label}
                 </button>
               ))}
             </div>
@@ -1768,7 +2328,7 @@ export default function App() {
             type="text"
             value={observacion}
             onChange={(e) => setObservacion(e.target.value)}
-            placeholder="Nota opcional (ej. aceptó bien la textura...)"
+            placeholder="📝 Nota opcional (ej. le encantó la mezcla de verduras...)"
             className="w-full p-2.5 bg-white border border-[#cbbba4] rounded-xl text-xs"
           />
 
@@ -1779,7 +2339,7 @@ export default function App() {
           >
             {guardando
               ? 'Guardando en la agenda...'
-              : `Guardar a las ${formatearHora12(horaInput, minutoInput, periodoInput)}`}
+              : `Guardar (${etiquetaFechaCorta(fechaRegistro)}) · ${formatearHora12(horaInput, minutoInput, periodoInput)}`}
           </button>
         </div>
       )}
@@ -1795,14 +2355,13 @@ export default function App() {
                 Simulador Interactivo
               </span>
               <h2 className="font-luxury text-2xl font-bold text-[#2b241d]">
-                Calculadora por Edad y Peso
+                🧮 Calculadora por Edad y Peso
               </h2>
               <p className="text-xs text-[#6e6254]">
                 Ajusta los meses o el peso para calcular porciones, líquidos y tolerancia digestiva.
               </p>
             </div>
 
-            {/* Selector rápido de meses (6 a 24) */}
             <div className="bg-[#f6f0e4] p-3 rounded-2xl border border-[#dfd3c0] space-y-3">
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1">
@@ -1848,33 +2407,31 @@ export default function App() {
               </div>
             </div>
 
-            {/* Resultados calculados */}
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-[#fbf3e1] p-3 rounded-2xl border border-[#e3cfa3]">
-                <p className="text-[11px] font-bold text-[#8c6a2b]">Energía diaria</p>
+                <p className="text-[11px] font-bold text-[#8c6a2b]">🔥 Energía diaria</p>
                 <p className="text-xl font-bold text-[#4a3714]">~{simMetas.metaKcal} kcal</p>
                 <p className="text-[10px] text-[#7a6335]">{simMetas.etapa.kcalPorKg} kcal/kg/día</p>
               </div>
               <div className="bg-[#eef4fa] p-3 rounded-2xl border border-[#c7d7e8]">
-                <p className="text-[11px] font-bold text-[#2a4461]">Hidratación total</p>
+                <p className="text-[11px] font-bold text-[#2a4461]">💧 Hidratación total</p>
                 <p className="text-xl font-bold text-[#1e334a]">~{simMetas.metaHidratacionMl} ml</p>
                 <p className="text-[10px] text-[#456282]">
                   Leche ~{simMetas.lecheSugeridaMl}ml + Agua ~{simMetas.aguaSugeridaMl}ml
                 </p>
               </div>
               <div className="bg-[#eef6f0] p-3 rounded-2xl border border-[#c4decb]">
-                <p className="text-[11px] font-bold text-[#43614e]">Comida principal</p>
+                <p className="text-[11px] font-bold text-[#43614e]">🍲 Comida principal</p>
                 <p className="text-xl font-bold text-[#253b2d]">~{simMetas.etapa.porcionComidaG} g</p>
                 <p className="text-[10px] text-[#4f705b]">Almuerzo y cena</p>
               </div>
               <div className="bg-[#f4efe4] p-3 rounded-2xl border border-[#e3d7c3]">
-                <p className="text-[11px] font-bold text-[#5c5043]">Toma de leche</p>
+                <p className="text-[11px] font-bold text-[#5c5043]">🍼 Toma de leche</p>
                 <p className="text-xl font-bold text-[#2b241d]">~{simMetas.etapa.tomaLecheMl} ml</p>
                 <p className="text-[10px] text-[#6e6254]">Por biberón / toma</p>
               </div>
             </div>
 
-            {/* Botón para aplicar esta edad y peso como perfil activo en Supabase */}
             {(simEdad !== edadActual || simPeso !== pesoActual) && (
               <button
                 type="button"
@@ -1896,7 +2453,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Madurez Enzimática, Texturas y Tips de la Etapa */}
           <div className="card-vintage p-4 rounded-3xl space-y-3">
             <div className="flex items-center gap-2">
               <BookOpen size={18} className="text-[#8c6a2b]" />
@@ -1906,17 +2462,17 @@ export default function App() {
             </div>
 
             <div className="bg-[#f6f0e4] p-3 rounded-2xl border border-[#e3d7c3] space-y-1.5 text-xs">
-              <p className="font-bold text-[#4a3714]">Textura recomendada:</p>
+              <p className="font-bold text-[#4a3714]">🥣 Textura recomendada:</p>
               <p className="text-[#4a4036]">{simMetas.etapa.textura}</p>
             </div>
 
             <div className="bg-[#eef4fa] p-3 rounded-2xl border border-[#c7d7e8] space-y-1.5 text-xs">
-              <p className="font-bold text-[#1e334a]">Digestión y madurez enzimática:</p>
+              <p className="font-bold text-[#1e334a]">🧬 Digestión y madurez enzimática:</p>
               <p className="text-[#2a4461] leading-relaxed">{simMetas.etapa.enzimas}</p>
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs font-bold text-[#5c5043]">Tips prácticos para esta etapa:</p>
+              <p className="text-xs font-bold text-[#5c5043]">💡 Tips prácticos para esta etapa:</p>
               <ul className="space-y-1.5 text-xs text-[#4a4036]">
                 {simMetas.etapa.tips.map((tip, i) => (
                   <li key={i} className="flex gap-2 items-start bg-[#fffefb] p-2 rounded-xl border border-[#ebe1d1]">
@@ -1928,17 +2484,20 @@ export default function App() {
             </div>
 
             <div className="space-y-1.5 pt-1">
-              <p className="text-xs font-bold text-[#5c5043]">Preparaciones ejemplo de esta etapa:</p>
+              <p className="text-xs font-bold text-[#5c5043]">🍽️ Preparaciones ejemplo:</p>
               <div className="space-y-1">
                 {simMetas.etapa.alimentosSugeridos.map((item, i) => (
                   <div
                     key={i}
-                    className="text-xs px-3 py-2 rounded-xl bg-[#f4efe4] border border-[#e3d7c3] flex justify-between items-center"
+                    className="text-xs px-3 py-2 rounded-xl bg-[#f4efe4] border border-[#e3d7c3] flex justify-between items-center gap-2"
                   >
-                    <span className="font-medium text-[#2b241d]">{item.nombre}</span>
+                    <span className="font-medium text-[#2b241d]">
+                      <span className="emoji-ico">{obtenerEmojiAlimento(item.nombre, 'comida')}</span>
+                      {item.nombre}
+                    </span>
                     {item.es_proteina && (
-                      <span className="text-[10px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded">
-                        Proteína
+                      <span className="text-[10px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded shrink-0">
+                        🥩 Proteína
                       </span>
                     )}
                   </div>
@@ -1969,7 +2528,16 @@ export default function App() {
               return (
                 <div key={d.dia} className="card-vintage p-4 rounded-3xl space-y-2.5">
                   <div className="flex justify-between items-center border-b pb-2 border-[#e6dccb]">
-                    <span className="font-luxury text-lg font-bold text-[#2b241d]">{d.dia}</span>
+                    <button
+                      onClick={() => {
+                        setFechaAgenda(d.dia);
+                        setVista('agenda');
+                      }}
+                      className="font-luxury text-lg font-bold text-[#2a4461] underline decoration-[#c7b393]"
+                      title="Ver agenda de este día"
+                    >
+                      📅 {d.dia}
+                    </button>
                     <span
                       className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${
                         d.proteina_cumplida
@@ -1977,7 +2545,7 @@ export default function App() {
                           : 'bg-orange-100 text-orange-900 border-orange-300'
                       }`}
                     >
-                      {d.proteina_cumplida ? '✓ Proteína OK' : 'Sin proteína'}
+                      {d.proteina_cumplida ? '🥩 Proteína OK' : 'Sin proteína'}
                     </span>
                   </div>
 
@@ -1989,7 +2557,7 @@ export default function App() {
                           : 'bg-orange-50 border-orange-200 text-orange-900'
                       }`}
                     >
-                      <p className="text-[10px] opacity-80">Calorías</p>
+                      <p className="text-[10px] opacity-80">🔥 Calorías</p>
                       <p className="text-sm font-bold">{d.total_calorias} kcal</p>
                     </div>
                     <div
@@ -1999,11 +2567,11 @@ export default function App() {
                           : 'bg-amber-50 border-amber-200 text-amber-900'
                       }`}
                     >
-                      <p className="text-[10px] opacity-80">Líquidos</p>
+                      <p className="text-[10px] opacity-80">🍼 Líquidos</p>
                       <p className="text-sm font-bold">{d.total_liquidos_ml} ml</p>
                     </div>
                     <div className="p-2 rounded-xl bg-[#f4efe4] border border-[#e3d7c3]">
-                      <p className="text-[10px] text-[#6e6254]">Comida</p>
+                      <p className="text-[10px] text-[#6e6254]">🍲 Comida</p>
                       <p className="text-sm font-bold text-[#2b241d]">{d.total_comida_g} g</p>
                     </div>
                   </div>
@@ -2015,7 +2583,7 @@ export default function App() {
                   </div>
 
                   {d.comidas_del_dia && (
-                    <p className="text-[11px] text-[#4a4036] bg-[#f6f0e4] p-2.5 rounded-xl">
+                    <p className="text-[11px] text-[#4a4036] bg-[#f6f0e4] p-2.5 rounded-xl leading-relaxed">
                       <strong>Alimentos:</strong> {d.comidas_del_dia}
                     </p>
                   )}
@@ -2061,7 +2629,7 @@ export default function App() {
 
           <form onSubmit={guardarPesoForm} className="card-vintage p-4 rounded-3xl space-y-3">
             <h2 className="font-luxury text-xl font-bold text-[#2b241d] flex items-center gap-1.5">
-              <Scale size={18} className="text-[#8c6a2b]" /> Registrar Nuevo Control de Crecimiento
+              <Scale size={18} className="text-[#8c6a2b]" /> Nuevo Control de Crecimiento
             </h2>
             <div className="grid grid-cols-3 gap-2">
               <div>
@@ -2106,7 +2674,7 @@ export default function App() {
               type="text"
               value={notaPeso}
               onChange={(e) => setNotaPeso(e.target.value)}
-              placeholder="Nota del pediatra (opcional)..."
+              placeholder="📝 Nota del pediatra (opcional)..."
               className="w-full p-2.5 bg-white border border-[#cbbba4] rounded-xl text-xs"
             />
             <button
@@ -2146,17 +2714,3 @@ export default function App() {
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
